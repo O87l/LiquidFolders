@@ -1,0 +1,57 @@
+name: Build LiquidFolders IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: LiquidFolders — Unsigned IPA
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build unsigned archive
+        run: |
+          set -e
+          xcodebuild archive \
+            -project LiquidFolders.xcodeproj \
+            -scheme LiquidFolders \
+            -destination 'generic/platform=iOS' \
+            -configuration Release \
+            -archivePath build/ios/archive/LiquidFolders.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO
+
+      - name: Package IPA
+        run: |
+          set -e
+          rm -rf Payload LiquidFolders.ipa
+          mkdir -p Payload
+          cp -R build/ios/archive/LiquidFolders.xcarchive/Products/Applications/LiquidFolders.app Payload/
+          zip -qry LiquidFolders.ipa Payload
+          ls -lh LiquidFolders.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiquidFolders-ipa
+          path: LiquidFolders.ipa
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0-build${{ github.run_number }}"
+          gh release create "$TAG" LiquidFolders.ipa \
+            --title "LiquidFolders $TAG" \
+            --notes "LiquidFolders (المجلدات السائلة) — HyperOS-style liquid folder effect for iOS. Unsigned IPA build ${{ github.run_number }}. Sign it with your own certificate (Lube / iStore) to install."
