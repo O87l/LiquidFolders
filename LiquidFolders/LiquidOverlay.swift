@@ -73,7 +73,7 @@ struct LiquidOverlay: View {
         let cols = folder.size.miniCols, rows = folder.size.miniRows
         let pad: CGFloat = 11, gap: CGFloat = 5
         return floor(min((sourceRect.width - pad * 2 - gap * CGFloat(cols - 1)) / CGFloat(cols),
-                         (sourceRect.height - pad * 2 - gap * CGFloat(rows - 1)) / CGFloat(rows))))
+                         (sourceRect.height - pad * 2 - gap * CGFloat(rows - 1)) / CGFloat(rows)))
     }
 
     /// Center of icon i inside the *open* sheet (4-column grid), absolute coords.
